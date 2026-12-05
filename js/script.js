@@ -59,7 +59,7 @@ const CONFIG = {
     nome:      'Dra. Jaqueline Vitória',
     cargo:     'Advogada — OAB/SC 77.565',
     escritorio:'Jaqueline Vitória Advocacia',
-    site:      'https://[seudominio].adv.br'
+    site:      'https://advjaquelinevitoria.com.br/'
   }
 
 };
@@ -184,7 +184,7 @@ function preencherDados() {
   const destinos = {
     telefone:  'tel:+' + limparNumero('55' + d.telefone),
     email:     'mailto:' + d.email,
-    endereco:  'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d.endereco),
+    endereco:  'https://maps.app.goo.gl/pV1VFUEiS9dMK9CDA',
     instagram: CONFIG.redes.instagram,
     linkedin:  CONFIG.redes.linkedin
   };
