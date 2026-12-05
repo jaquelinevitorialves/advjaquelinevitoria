@@ -21,12 +21,12 @@ const CONFIG = {
      Para quebrar linha dentro da mensagem, use \n
      --------------------------------------------------------------------- */
   mensagens: {
-    padrao:    'Olá! Vim pelo seu cartão digital e gostaria de mais informações.',
-    topo:      'Olá! Vim pelo seu cartão digital e gostaria de falar com a Dra. Jaqueline Vitória.',
-    hero:      'Olá, Dra. Jaqueline Vitória! Vim pelo seu cartão digital e gostaria de tirar uma dúvida jurídica.',
-    areas:     'Olá! Minha demanda não está na lista de áreas do site. Posso explicar meu caso?',
-    lista:     'Olá! Gostaria de falar com a Dra. Jaqueline Vitória sobre um atendimento.',
-    agendar:   'Olá! Gostaria de agendar uma conversa para analisar o meu caso.',
+    padrao: 'Olá! Vim pelo seu cartão digital e gostaria de mais informações.',
+    topo: 'Olá! Vim pelo seu cartão digital e gostaria de falar com a Dra. Jaqueline Vitória.',
+    hero: 'Olá, Dra. Jaqueline Vitória! Vim pelo seu cartão digital e gostaria de tirar uma dúvida jurídica.',
+    areas: 'Olá! Minha demanda não está na lista de áreas do site. Posso explicar meu caso?',
+    lista: 'Olá! Gostaria de falar com a Dra. Jaqueline Vitória sobre um atendimento.',
+    agendar: 'Olá! Gostaria de agendar uma conversa para analisar o meu caso.',
     flutuante: 'Olá! Vim pelo seu cartão digital e gostaria de atendimento.'
   },
 
@@ -35,13 +35,13 @@ const CONFIG = {
      São preenchidos automaticamente no HTML.
      --------------------------------------------------------------------- */
   dados: {
-    nome:     'Jaqueline Vitória',
-    oab:      'SC 77.565 ',
-    whatsapp: '(49) 99119-2594', 
+    nome: 'Jaqueline Vitória',
+    oab: 'SC 77.565 ',
+    whatsapp: '(49) 99119-2594',
     telefone: '(00) 0000-0000',
-    email:    'jaquelinealvesvitoria@outlook.com',
+    email: 'jaquelinealvesvitoria@outlook.com',
     endereco: 'Rua lages, nº 316, sala A  —  Centro, Curitibanos/SC',
-    horario:  'Segunda a sexta, 09h–18h'
+    horario: 'Segunda a sexta, 09h–18h'
   },
 
   /* ---------------------------------------------------------------------
@@ -56,10 +56,10 @@ const CONFIG = {
      5) CARTÃO DE CONTATO (botão "Salvar contato" / arquivo .vcf)
      --------------------------------------------------------------------- */
   cartaoContato: {
-    nome:      'Dra. Jaqueline Vitória',
-    cargo:     'Advogada — OAB/SC 77.565',
-    escritorio:'Jaqueline Vitória Advocacia',
-    site:      'https://advjaquelinevitoria.com.br/'
+    nome: 'Dra. Jaqueline Vitória',
+    cargo: 'Advogada — OAB/SC 77.565',
+    escritorio: 'Jaqueline Vitória Advocacia',
+    site: 'https://advjaquelinevitoria.com.br/'
   }
 
 };
@@ -209,11 +209,11 @@ function preencherDados() {
   });
 
   const destinos = {
-    telefone:  'tel:+' + limparNumero('55' + d.telefone),
-    email:     'mailto:' + d.email,
-    endereco:  'https://maps.app.goo.gl/pV1VFUEiS9dMK9CDA',
+    telefone: 'tel:+' + limparNumero('55' + d.telefone),
+    email: 'mailto:' + d.email,
+    endereco: 'https://maps.app.goo.gl/pV1VFUEiS9dMK9CDA',
     instagram: CONFIG.redes.instagram,
-    linkedin:  CONFIG.redes.linkedin
+    linkedin: CONFIG.redes.linkedin
   };
 
   document.querySelectorAll('[data-link]').forEach(function (el) {
@@ -305,17 +305,17 @@ function ativarCookies() {
   aviso.setAttribute('aria-live', 'polite');
   aviso.innerHTML =
     '<div class="container cookies__linha">' +
-      '<div>' +
-        '<p class="sobrescrito sobrescrito--ouro">Privacidade</p>' +
-        '<h2 class="cookies__titulo" id="cookiesTitulo">Sua privacidade importa</h2>' +
-        '<p class="cookies__texto">Usamos cookies do Google Analytics para entender como o site é utilizado e melhorar o ' +
-        'atendimento. Você escolhe se permite. Saiba mais na ' +
-        '<button type="button" class="link-texto" data-acao="abrir-politica">Política de Privacidade</button>.</p>' +
-      '</div>' +
-      '<div class="cookies__acoes">' +
-        '<button type="button" class="btn btn--ouro" data-acao="aceitar">Aceitar</button>' +
-        '<button type="button" class="btn btn--contorno" data-acao="recusar">Recusar</button>' +
-      '</div>' +
+    '<div>' +
+    '<p class="sobrescrito sobrescrito--ouro">Privacidade</p>' +
+    '<h2 class="cookies__titulo" id="cookiesTitulo">Sua privacidade importa</h2>' +
+    '<p class="cookies__texto">Usamos cookies do Google Analytics para entender como o site é utilizado e melhorar o ' +
+    'atendimento. Você escolhe se permite. Saiba mais na ' +
+    '<button type="button" class="link-texto" data-acao="abrir-politica">Política de Privacidade</button>.</p>' +
+    '</div>' +
+    '<div class="cookies__acoes">' +
+    '<button type="button" class="btn btn--ouro" data-acao="aceitar">Aceitar</button>' +
+    '<button type="button" class="btn btn--contorno" data-acao="recusar">Recusar</button>' +
+    '</div>' +
     '</div>';
 
   const janela = document.createElement('div');
@@ -337,11 +337,11 @@ function ativarCookies() {
     const alvo = e.target.closest('[data-acao]');
     if (alvo) {
       const acao = alvo.getAttribute('data-acao');
-      if (acao === 'aceitar')  { salvarConsentimento('aceito');    esconderAviso(); }
-      if (acao === 'recusar')  { salvarConsentimento('recusado');  esconderAviso(); }
-      if (acao === 'abrir-politica')  abrirPolitica();
+      if (acao === 'aceitar') { salvarConsentimento('aceito'); esconderAviso(); }
+      if (acao === 'recusar') { salvarConsentimento('recusado'); esconderAviso(); }
+      if (acao === 'abrir-politica') abrirPolitica();
       if (acao === 'fechar-politica') fecharPolitica();
-      if (acao === 'preferencias')    mostrarAviso();
+      if (acao === 'preferencias') mostrarAviso();
       return;
     }
     if (e.target === janela || e.target.closest('.privacidade__fechar')) fecharPolitica();
