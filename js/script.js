@@ -304,7 +304,9 @@ function ativarCookies() {
   aviso.setAttribute('aria-labelledby', 'cookiesTitulo');
   aviso.setAttribute('aria-live', 'polite');
   aviso.innerHTML =
-    '<div class="container cookies__linha">' +
+    '<div class="cookies__linha">' +
+    '<span class="cookies__icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/></svg></span>' +
     '<div>' +
     '<p class="sobrescrito sobrescrito--ouro">Privacidade</p>' +
     '<h2 class="cookies__titulo" id="cookiesTitulo">Sua privacidade importa</h2>' +
