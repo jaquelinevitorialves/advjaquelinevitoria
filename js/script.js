@@ -71,6 +71,31 @@ const CONFIG = {
 
 
 /* -------------------------------------------------------------------------
+   GOOGLE ANALYTICS — eventos
+   ------------------------------------------------------------------------- */
+
+/**
+ * Envia um evento ao Google Analytics. Se o Analytics não carregou
+ * (bloqueador de anúncios, por exemplo), não faz nada.
+ * @param {string} nome
+ * @param {Object} [parametros]
+ */
+function rastrearEvento(nome, parametros) {
+  if (typeof window.gtag !== 'function') return;
+  window.gtag('event', nome, parametros || {});
+}
+
+/**
+ * Evento "clique_whatsapp". O parâmetro "botao" diz qual botão foi clicado
+ * (topo, hero, areas, lista, agendar, flutuante).
+ * @param {string} chave
+ */
+function rastrearCliqueWhatsApp(chave) {
+  rastrearEvento('clique_whatsapp', { botao: chave || 'padrao' });
+}
+
+
+/* -------------------------------------------------------------------------
    WHATSAPP — métodos separados
    ------------------------------------------------------------------------- */
 
@@ -116,6 +141,7 @@ function enviarWhatsApp(chave) {
     console.warn('[WhatsApp] Configure CONFIG.numeroWhatsApp no formato 55DDDNUMERO.');
   }
 
+  rastrearCliqueWhatsApp(chave);
   window.open(gerarLinkWhatsApp(chave), '_blank', 'noopener');
 }
 
@@ -151,6 +177,7 @@ function gerarVCard() {
  * Gera e baixa o arquivo .vcf com os dados do cartão.
  */
 function salvarContato() {
+  rastrearEvento('salvar_contato');
   const arquivo = new Blob([gerarVCard()], { type: 'text/vcard;charset=utf-8' });
   const url = URL.createObjectURL(arquivo);
   const link = document.createElement('a');
@@ -203,6 +230,144 @@ function preencherDados() {
 
 
 /* -------------------------------------------------------------------------
+   AVISO DE COOKIES (LGPD) E POLÍTICA DE PRIVACIDADE
+   ------------------------------------------------------------------------- */
+
+const CHAVE_COOKIES = 'cookies-jv';
+
+/** Lê a escolha salva do visitante: 'aceito', 'recusado' ou null. */
+function lerConsentimento() {
+  try { return localStorage.getItem(CHAVE_COOKIES); } catch (e) { return null; }
+}
+
+/** Salva a escolha e informa o Google (Modo de Consentimento). */
+function salvarConsentimento(valor) {
+  try { localStorage.setItem(CHAVE_COOKIES, valor); } catch (e) { }
+
+  if (typeof window.gtag === 'function') {
+    window.gtag('consent', 'update', {
+      analytics_storage: valor === 'aceito' ? 'granted' : 'denied'
+    });
+  }
+}
+
+/** Texto da política de privacidade (aparece numa janela sobre a página). */
+function htmlPoliticaPrivacidade() {
+  const d = CONFIG.dados;
+  return '' +
+    '<button type="button" class="privacidade__fechar" aria-label="Fechar">&times;</button>' +
+    '<p class="sobrescrito sobrescrito--ouro">Privacidade</p>' +
+    '<h2 class="privacidade__titulo" id="privacidadeTitulo">Política de Privacidade e Cookies</h2>' +
+    '<div class="risco"></div>' +
+
+    '<h3>Quem é a responsável</h3>' +
+    '<p>Dra. ' + d.nome + ', advogada inscrita na OAB/' + d.oab.trim() + '. ' +
+    'Contato: ' + d.email + '.</p>' +
+
+    '<h3>Quais dados são coletados</h3>' +
+    '<p>Este site não tem formulários nem cadastro. Se você aceitar os cookies, usamos o Google Analytics ' +
+    'para medir o uso do site, como páginas visitadas, tempo de visita, tipo de aparelho, cidade aproximada ' +
+    'e como você chegou até aqui. Esses dados são estatísticos e não identificam você pelo nome.</p>' +
+
+    '<h3>Para que usamos</h3>' +
+    '<p>Somente para entender quantas pessoas visitam o site e melhorar o conteúdo e o atendimento. ' +
+    'Não vendemos nem compartilhamos esses dados para fins de publicidade.</p>' +
+
+    '<h3>Base legal</h3>' +
+    '<p>Seu consentimento (art. 7º, I, da Lei nº 13.709/2018 — LGPD). Se você recusar, o site funciona normalmente.</p>' +
+
+    '<h3>Cookies utilizados</h3>' +
+    '<ul>' +
+    '<li><strong>_ga</strong> e <strong>_ga_*</strong> (Google Analytics): distinguem visitantes e sessões, para estatísticas de acesso.</li>' +
+    '<li><strong>cookies-jv</strong> (armazenamento do navegador): guarda a sua escolha sobre cookies neste aparelho.</li>' +
+    '</ul>' +
+
+    '<h3>Contato pelo WhatsApp</h3>' +
+    '<p>Ao clicar em um botão de WhatsApp, você é levado ao aplicativo, que tem política de privacidade própria. ' +
+    'O que você escrever na conversa fica entre você e o escritório.</p>' +
+
+    '<h3>Seus direitos</h3>' +
+    '<p>Você pode, a qualquer momento, pedir informações sobre os seus dados, correção ou exclusão, e retirar ' +
+    'o consentimento, conforme o art. 18 da LGPD. Escreva para ' + d.email + '.</p>' +
+
+    '<h3>Como mudar sua escolha</h3>' +
+    '<p>Use o link “Preferências de cookies” no final da página, ou apague os dados do site no seu navegador.</p>' +
+
+    '<div class="privacidade__rodape"><button type="button" class="btn btn--ouro" data-acao="fechar-politica">Entendi</button></div>';
+}
+
+/** Cria o aviso de cookies e a janela da política, e liga os botões. */
+function ativarCookies() {
+  const aviso = document.createElement('div');
+  aviso.className = 'cookies';
+  aviso.setAttribute('role', 'dialog');
+  aviso.setAttribute('aria-labelledby', 'cookiesTitulo');
+  aviso.setAttribute('aria-live', 'polite');
+  aviso.innerHTML =
+    '<div class="container cookies__linha">' +
+      '<div>' +
+        '<p class="sobrescrito sobrescrito--ouro">Privacidade</p>' +
+        '<h2 class="cookies__titulo" id="cookiesTitulo">Sua privacidade importa</h2>' +
+        '<p class="cookies__texto">Usamos cookies do Google Analytics para entender como o site é utilizado e melhorar o ' +
+        'atendimento. Você escolhe se permite. Saiba mais na ' +
+        '<button type="button" class="link-texto" data-acao="abrir-politica">Política de Privacidade</button>.</p>' +
+      '</div>' +
+      '<div class="cookies__acoes">' +
+        '<button type="button" class="btn btn--ouro" data-acao="aceitar">Aceitar</button>' +
+        '<button type="button" class="btn btn--contorno" data-acao="recusar">Recusar</button>' +
+      '</div>' +
+    '</div>';
+
+  const janela = document.createElement('div');
+  janela.className = 'privacidade';
+  janela.setAttribute('role', 'dialog');
+  janela.setAttribute('aria-modal', 'true');
+  janela.setAttribute('aria-labelledby', 'privacidadeTitulo');
+  janela.innerHTML = '<div class="privacidade__caixa">' + htmlPoliticaPrivacidade() + '</div>';
+
+  document.body.appendChild(aviso);
+  document.body.appendChild(janela);
+
+  const mostrarAviso = function () { aviso.classList.add('visivel'); };
+  const esconderAviso = function () { aviso.classList.remove('visivel'); };
+  const abrirPolitica = function () { janela.classList.add('visivel'); };
+  const fecharPolitica = function () { janela.classList.remove('visivel'); };
+
+  document.addEventListener('click', function (e) {
+    const alvo = e.target.closest('[data-acao]');
+    if (alvo) {
+      const acao = alvo.getAttribute('data-acao');
+      if (acao === 'aceitar')  { salvarConsentimento('aceito');    esconderAviso(); }
+      if (acao === 'recusar')  { salvarConsentimento('recusado');  esconderAviso(); }
+      if (acao === 'abrir-politica')  abrirPolitica();
+      if (acao === 'fechar-politica') fecharPolitica();
+      if (acao === 'preferencias')    mostrarAviso();
+      return;
+    }
+    if (e.target === janela || e.target.closest('.privacidade__fechar')) fecharPolitica();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') fecharPolitica();
+  });
+
+  /* Link "Preferências de cookies" no rodapé */
+  const copy = document.querySelector('.rodape__copy');
+  if (copy) {
+    copy.appendChild(document.createTextNode(' · '));
+    const link = document.createElement('button');
+    link.type = 'button';
+    link.className = 'link-cookies';
+    link.setAttribute('data-acao', 'preferencias');
+    link.textContent = 'Preferências de cookies';
+    copy.appendChild(link);
+  }
+
+  if (!lerConsentimento()) mostrarAviso();
+}
+
+
+/* -------------------------------------------------------------------------
    INTERAÇÕES DA PÁGINA
    ------------------------------------------------------------------------- */
 
@@ -212,6 +377,10 @@ function ativarBotoesWhatsApp() {
     botao.addEventListener('click', function () {
       enviarWhatsApp(botao.getAttribute('data-whatsapp'));
     });
+  });
+
+  document.querySelectorAll('[data-link="instagram"]').forEach(function (link) {
+    link.addEventListener('click', function () { rastrearEvento('clique_instagram'); });
   });
 
   const btnContato = document.getElementById('btnSalvarContato');
@@ -286,6 +455,7 @@ function ativarAno() {
 document.addEventListener('DOMContentLoaded', function () {
   preencherDados();
   ativarBotoesWhatsApp();
+  ativarCookies();
   ativarMenu();
   ativarRevelacao();
   ativarBotaoFlutuante();

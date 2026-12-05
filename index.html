@@ -68,11 +68,28 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/img/icone-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/img/icone-180.png">
   <link rel="stylesheet" href="./css/estilo.css">
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PJ44QK9X"></script>
+  <!-- Google Analytics (GA4) com Modo de Consentimento: só coleta cookies depois que o visitante aceita -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7T6XHMV6VX"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
+
+    gtag('consent', 'default', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      wait_for_update: 500
+    });
+
+    try {
+      if (localStorage.getItem('cookies-jv') === 'aceito') {
+        gtag('consent', 'update', { analytics_storage: 'granted' });
+      }
+    } catch (e) { }
+
     gtag('js', new Date());
+    gtag('config', 'G-7T6XHMV6VX');
   </script>
 </head>
 
