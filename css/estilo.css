@@ -229,7 +229,9 @@ svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width:
 }
 
 /* ---------- Áreas ---------- */
-.areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 40px; }
+/* Flex com centralização: se a última linha ficar incompleta, os cards ficam no meio */
+.areas { --colunas: 2; --espaco: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--espaco); margin-top: 40px; }
+.areas > .area { flex: 0 0 calc((100% - (var(--colunas) - 1) * var(--espaco)) / var(--colunas)); min-width: 0; }
 .area {
   padding: 22px 18px;
   background: rgba(255,255,255,.035);
@@ -591,7 +593,7 @@ svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width:
   .faq__cta .btn { flex: none; }
   .galeria__controle--anterior { left: -14px; }
   .galeria__controle--proximo { right: -14px; }
-  .areas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .areas { --colunas: 3; --espaco: 18px; }
   .area { padding: 28px 24px; }
   .area h3 { font-size: 15px; }
   .area p { font-size: 12.5px; }
@@ -657,7 +659,7 @@ svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width:
   .area svg { width: 30px; height: 30px; }
   .area h3 { font-size: 17px; }
   .area p { font-size: 13.5px; }
-  .areas { gap: 24px; margin-top: 56px; }
+  .areas { --colunas: 4; --espaco: 24px; margin-top: 56px; }
   .cartao-cta__titulo { font-size: 22px; }
 
   .rodape { padding: 54px 0; }
