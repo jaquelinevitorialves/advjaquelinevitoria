@@ -25,6 +25,8 @@ const CONFIG = {
     topo: 'Olá! Vim pelo seu cartão digital e gostaria de falar com a Dra. Jaqueline Vitória.',
     hero: 'Olá, Dra. Jaqueline Vitória! Vim pelo seu cartão digital e gostaria de tirar uma dúvida jurídica.',
     areas: 'Olá! Minha demanda não está na lista de áreas do site. Posso explicar meu caso?',
+    rescisao_indireta: 'Olá, Dra. Jaqueline Vitória! Li sobre a rescisão indireta no seu site e gostaria de avaliar a minha situação trabalhista.',
+    faq: 'Olá, Dra. Jaqueline Vitória! Vi as perguntas frequentes no site e tenho uma dúvida sobre o meu caso.',
     lista: 'Olá! Gostaria de falar com a Dra. Jaqueline Vitória sobre um atendimento.',
     agendar: 'Olá! Gostaria de agendar uma conversa para analisar o meu caso.',
     flutuante: 'Olá! Vim pelo seu cartão digital e gostaria de atendimento.'
@@ -87,7 +89,7 @@ function rastrearEvento(nome, parametros) {
 
 /**
  * Evento "clique_whatsapp". O parâmetro "botao" diz qual botão foi clicado
- * (topo, hero, areas, lista, agendar, flutuante).
+ * (topo, hero, areas, rescisao_indireta, faq, lista, agendar, flutuante).
  * @param {string} chave
  */
 function rastrearCliqueWhatsApp(chave) {
@@ -450,6 +452,176 @@ function ativarAno() {
   if (ano) ano.textContent = String(new Date().getFullYear());
 }
 
+/** Carrossel infinito de fotos do escritório (setas, bolinhas, toque e teclado). */
+function ativarGaleria() {
+  const trilha = document.getElementById('galeriaTrilha');
+  const anterior = document.getElementById('galeriaAnterior');
+  const proximo = document.getElementById('galeriaProximo');
+  const caixaIndicadores = document.getElementById('galeriaIndicadores');
+  if (!trilha || !anterior || !proximo) return;
+
+  const cards = Array.from(trilha.querySelectorAll('.galeria__card'));
+  const total = cards.length;
+  if (!total) return;
+
+  const reduzirMovimento = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const circular = function (i) { return ((i % total) + total) % total; };
+
+  /* Uma bolinha para cada foto, criada a partir dos títulos dos cards */
+  const indicadores = [];
+  if (caixaIndicadores) {
+    caixaIndicadores.innerHTML = '';
+    cards.forEach(function (card, i) {
+      const titulo = card.querySelector('h3');
+      const botao = document.createElement('button');
+      botao.type = 'button';
+      botao.className = 'galeria__indicador';
+      botao.setAttribute('aria-label', 'Foto ' + (i + 1) + ' de ' + total +
+        (titulo ? ': ' + titulo.textContent.trim() : ''));
+      botao.addEventListener('click', function () { irPara(i); });
+      caixaIndicadores.appendChild(botao);
+      indicadores.push(botao);
+    });
+  }
+
+  /* Cópias das fotos antes e depois das originais para o efeito infinito */
+  const criarCopias = function () {
+    const fragmento = document.createDocumentFragment();
+    cards.forEach(function (card) {
+      const copia = card.cloneNode(true);
+      copia.setAttribute('aria-hidden', 'true');
+      copia.classList.add('galeria__card--copia');
+      fragmento.appendChild(copia);
+    });
+    return fragmento;
+  };
+  trilha.insertBefore(criarCopias(), cards[0]);
+  trilha.appendChild(criarCopias());
+
+  const obterPasso = function () {
+    const espacamento = parseFloat(getComputedStyle(trilha).columnGap) || 0;
+    return cards[0].getBoundingClientRect().width + espacamento;
+  };
+
+  /* "posicao" vai de -total a 2*total-1 (inclui as cópias); 0 é a primeira foto original */
+  const pixelsDe = function (posicao) { return obterPasso() * (total + posicao); };
+  const posicaoAtual = function () { return Math.round(trilha.scrollLeft / obterPasso()) - total; };
+
+  let alvo = 0;
+
+  const marcarIndicador = function (indice) {
+    indicadores.forEach(function (botao, i) {
+      const atual = i === indice;
+      botao.classList.toggle('atual', atual);
+      if (atual) botao.setAttribute('aria-current', 'true');
+      else botao.removeAttribute('aria-current');
+    });
+  };
+
+  const saltarSemAnimacao = function (posicao) {
+    trilha.style.scrollSnapType = 'none';
+    trilha.scrollLeft = pixelsDe(posicao);
+    void trilha.offsetWidth; // aplica a posição antes de religar o encaixe
+    trilha.style.scrollSnapType = '';
+  };
+
+  const rolarPara = function (posicao) {
+    alvo = Math.max(-total, Math.min(2 * total - 1, posicao));
+    trilha.scrollTo({ left: pixelsDe(alvo), behavior: reduzirMovimento ? 'auto' : 'smooth' });
+    marcarIndicador(circular(alvo));
+  };
+
+  function irPara(indice) {
+    /* Vai pelo caminho mais curto a partir da foto atual */
+    const atual = posicaoAtual();
+    let diferenca = circular(indice - atual);
+    if (diferenca > total / 2) diferenca -= total;
+    rolarPara(atual + diferenca);
+  }
+
+  /* Quando a rolagem termina, volta discretamente para o trecho das fotos originais */
+  const normalizar = function () {
+    const indice = circular(posicaoAtual());
+    if (Math.abs(trilha.scrollLeft - pixelsDe(indice)) > 2) saltarSemAnimacao(indice);
+    alvo = indice;
+    marcarIndicador(indice);
+  };
+
+  let temporizador;
+  trilha.addEventListener('scroll', function () {
+    marcarIndicador(circular(posicaoAtual()));
+    clearTimeout(temporizador);
+    temporizador = setTimeout(normalizar, 180);
+  }, { passive: true });
+  if ('onscrollend' in window) {
+    trilha.addEventListener('scrollend', function () {
+      clearTimeout(temporizador);
+      normalizar();
+    });
+  }
+
+  /* Clique rápido várias vezes: soma a partir do destino, não da posição no meio da animação */
+  anterior.addEventListener('click', function () { rolarPara(alvo - 1); });
+  proximo.addEventListener('click', function () { rolarPara(alvo + 1); });
+
+  trilha.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); rolarPara(alvo - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); rolarPara(alvo + 1); }
+  });
+
+  /* Ao girar o celular ou redimensionar, mantém a mesma foto na tela */
+  let fotoAntesDoResize = 0;
+  let aguardandoResize = false;
+  window.addEventListener('resize', function () {
+    if (!aguardandoResize) {
+      fotoAntesDoResize = circular(alvo);
+      aguardandoResize = true;
+    }
+    requestAnimationFrame(function () {
+      saltarSemAnimacao(fotoAntesDoResize);
+      alvo = fotoAntesDoResize;
+      aguardandoResize = false;
+    });
+  });
+
+  saltarSemAnimacao(0);
+  marcarIndicador(0);
+}
+
+/** Perguntas frequentes: abre e fecha as respostas. */
+function ativarPerguntasFrequentes() {
+  const lista = document.getElementById('faqLista');
+  if (!lista) return;
+
+  const itens = Array.from(lista.querySelectorAll('.faq__item'));
+
+  const definirAberto = function (item, aberto) {
+    const botao = item.querySelector('.faq__pergunta');
+    item.classList.toggle('aberto', aberto);
+    if (botao) botao.setAttribute('aria-expanded', String(aberto));
+  };
+
+  /* Liga o modo sanfona (sem JavaScript, todas as respostas ficam visíveis) */
+  itens.forEach(function (item) { definirAberto(item, false); });
+  lista.classList.add('faq--ativo');
+
+  itens.forEach(function (item) {
+    const botao = item.querySelector('.faq__pergunta');
+    if (!botao) return;
+
+    botao.addEventListener('click', function () {
+      const abrir = !item.classList.contains('aberto');
+      definirAberto(item, abrir);
+
+      if (abrir) {
+        const texto = item.querySelector('.faq__texto');
+        rastrearEvento('abrir_pergunta', { pergunta: texto ? texto.textContent.trim() : botao.id });
+      }
+    });
+  });
+}
+
 
 /* -------------------------------------------------------------------------
    INICIALIZAÇÃO
@@ -461,5 +633,7 @@ document.addEventListener('DOMContentLoaded', function () {
   ativarMenu();
   ativarRevelacao();
   ativarBotaoFlutuante();
+  ativarGaleria();
+  ativarPerguntasFrequentes();
   ativarAno();
 });

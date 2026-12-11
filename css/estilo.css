@@ -98,6 +98,8 @@ svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width:
 .secao { padding: 72px 0; }
 .secao--clara { background: var(--claro); }
 .secao--escura { background: var(--azul); }
+/* Tom areia: separa visualmente seções claras vizinhas (ex.: Perguntas frequentes → Contato) */
+.secao--areia { background: var(--claro-2); border-bottom: 1px solid rgba(201,162,77,.25); }
 .cabecalho-centro { text-align: center; max-width: 620px; margin: 0 auto; }
 
 /* ---------- Botões ---------- */
@@ -243,6 +245,265 @@ svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width:
 .area p { margin: 8px 0 0; font-size: 11.5px; line-height: 1.65; color: rgba(209,196,188,.82); }
 .areas__rodape { margin: 32px 0 0; text-align: center; font-size: 12.5px; line-height: 1.8; color: rgba(209,196,188,.78); }
 
+/* ---------- Rescisão indireta ---------- */
+.secao--rescisao { background: var(--claro-2); border-top: 1px solid rgba(201,162,77,.18); border-bottom: 1px solid rgba(201,162,77,.18); }
+.rescisao__grade { display: grid; gap: 36px; }
+.rescisao__conteudo { align-self: center; }
+.rescisao__conteudo .titulo-secao { max-width: 620px; }
+.rescisao__conteudo .texto strong { font-weight: 600; color: var(--azul); }
+.rescisao__destaque {
+  display: flex; align-items: center; gap: 16px;
+  margin-top: 28px; padding: 18px 20px;
+  border-left: 3px solid var(--ouro); background: rgba(201,162,77,.1);
+}
+.rescisao__destaque svg { width: 28px; height: 28px; flex: none; stroke: var(--ouro-profundo); }
+.rescisao__destaque p { margin: 0; font-family: var(--fonte-titulo); font-size: 16px; font-weight: 500; line-height: 1.5; color: var(--azul); }
+.rescisao__aviso {
+  display: flex; align-items: flex-start; gap: 12px;
+  margin: 22px 0 0; font-size: 12.5px; line-height: 1.75; color: var(--texto-suave);
+}
+.rescisao__aviso svg { width: 18px; height: 18px; flex: none; margin-top: 3px; stroke: var(--ouro-profundo); stroke-width: 1.5; }
+
+.rescisao__cartao {
+  padding: 30px 24px;
+  background: var(--azul);
+  border-top: 3px solid var(--ouro);
+  box-shadow: 0 18px 40px rgba(0,0,30,.14);
+}
+.rescisao__cartao h3 {
+  margin: 0; font-family: var(--fonte-titulo); font-size: 20px; font-weight: 500;
+  line-height: 1.45; letter-spacing: .02em; color: #F7F3EE;
+}
+.rescisao__lista { margin-top: 18px; }
+.rescisao__lista li {
+  position: relative; padding: 11px 0 11px 32px;
+  border-top: 1px solid rgba(209,196,188,.12);
+  font-size: 13.5px; line-height: 1.6; color: var(--areia);
+}
+.rescisao__lista li:first-child { border-top: 0; }
+/* Ícone de "check" desenhado em CSS */
+.rescisao__lista li::before {
+  content: ""; position: absolute; left: 0; top: 13px;
+  width: 19px; height: 19px; border-radius: 50%;
+  border: 1px solid rgba(201,162,77,.6); background: rgba(201,162,77,.14);
+}
+.rescisao__lista li::after {
+  content: ""; position: absolute; left: 7px; top: 17px;
+  width: 5px; height: 9px;
+  border-right: 1.5px solid var(--ouro-claro); border-bottom: 1.5px solid var(--ouro-claro);
+  transform: rotate(45deg);
+}
+.rescisao__direitos { margin-top: 22px; padding-top: 22px; border-top: 1px solid rgba(201,162,77,.28); }
+.rescisao__direitos h4 {
+  margin: 0; font-family: var(--fonte-titulo); font-size: 15px; font-weight: 600;
+  letter-spacing: .04em; color: var(--ouro-claro);
+}
+.rescisao__direitos > p { margin: 10px 0 0; font-size: 13px; line-height: 1.7; color: var(--areia); }
+.rescisao__verbas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.rescisao__verbas li {
+  padding: 7px 12px;
+  border: 1px solid rgba(201,162,77,.4); background: rgba(201,162,77,.08);
+  font-size: 12px; font-weight: 500; line-height: 1.3; letter-spacing: .02em; color: var(--ouro-claro);
+}
+.rescisao__direitos .rescisao__nota { margin-top: 12px; font-size: 11.5px; color: rgba(209,196,188,.7); }
+.rescisao__cartao .btn { margin-top: 26px; }
+
+/* ---------- Escritório (carrossel) ---------- */
+.galeria {
+  position: relative;
+  margin-top: 40px;
+}
+.galeria__trilha {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 2px 0 8px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.galeria__trilha::-webkit-scrollbar { display: none; }
+.galeria__trilha:focus-visible { outline: 2px solid var(--ouro); outline-offset: 6px; }
+.galeria__card {
+  flex: 0 0 82%;
+  min-width: 0;
+  scroll-snap-align: start;
+  background: rgba(255,255,255,.035);
+  border: 1px solid rgba(201,162,77,.28);
+  transition: border-color .25s ease;
+}
+.galeria__card:hover { border-color: rgba(201,162,77,.6); }
+.galeria__imagem {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--azul-fundo);
+  border-bottom: 1px solid rgba(201,162,77,.22);
+}
+.galeria__imagem img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform .6s ease;
+}
+.galeria__card:hover .galeria__imagem img { transform: scale(1.04); }
+.galeria__card h3 {
+  margin: 0;
+  padding: 16px 18px 18px;
+  font-family: var(--fonte-titulo);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: .04em;
+  color: #F7F3EE;
+}
+.galeria__controle {
+  position: absolute;
+  top: calc(50% - 52px);
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+  background: var(--azul);
+  border: 1px solid rgba(201,162,77,.55);
+  color: var(--ouro-claro);
+  box-shadow: 0 8px 24px rgba(0,0,30,.35);
+  transition: border-color .2s ease, background-color .2s ease, color .2s ease;
+}
+.galeria__controle:hover { border-color: var(--ouro); background: var(--azul-cartao); color: #fff; }
+.galeria__controle--anterior { left: -10px; }
+.galeria__controle--proximo { right: -10px; }
+.galeria__controle svg { width: 18px; height: 18px; stroke-width: 1.6; }
+.galeria__indicadores {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin: 18px auto 0;
+}
+/* Área de toque de 28px, com a bolinha desenhada no centro */
+.galeria__indicador {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+.galeria__indicador::before {
+  content: "";
+  position: absolute; left: 50%; top: 50%;
+  width: 8px; height: 8px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: rgba(209,196,188,.35);
+  transition: width .3s ease, background-color .3s ease;
+}
+.galeria__indicador:hover::before { background: rgba(209,196,188,.7); }
+.galeria__indicador.atual::before { width: 22px; background: var(--ouro); }
+
+/* ---------- Perguntas frequentes ---------- */
+.faq {
+  max-width: 880px;
+  margin: 44px auto 0;
+  border-top: 1px solid rgba(138,107,46,.3);
+}
+.faq__item {
+  position: relative;
+  border-bottom: 1px solid rgba(138,107,46,.3);
+  transition: background-color .3s ease;
+}
+/* Faixa dourada à esquerda quando a pergunta está aberta */
+.faq__item::before {
+  content: ""; position: absolute; left: 0; top: -1px; bottom: -1px; width: 2px;
+  background: var(--gradiente-ouro);
+  transform: scaleY(0); transform-origin: top;
+  transition: transform .35s ease;
+}
+.faq__item.aberto { background: #fff; }
+.faq__item.aberto::before { transform: scaleY(1); }
+
+.faq__item h3 { margin: 0; }
+.faq__pergunta {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 72px;
+  padding: 20px 14px;
+  text-align: left;
+  color: var(--azul);
+}
+.faq__numero {
+  font-family: var(--fonte-titulo);
+  font-size: 14px; font-weight: 500; letter-spacing: .04em;
+  color: var(--ouro-profundo);
+}
+.faq__texto {
+  font-size: 14.5px; font-weight: 500; line-height: 1.55;
+  transition: color .2s ease;
+}
+.faq__pergunta:hover .faq__texto { color: var(--ouro-profundo); }
+
+/* Ícone + / − desenhado em CSS */
+.faq__icone {
+  position: relative;
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid rgba(138,107,46,.4);
+  transition: background-color .3s ease, border-color .3s ease, transform .35s ease;
+}
+.faq__icone::before, .faq__icone::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 11px; height: 1.5px; margin: -0.75px 0 0 -5.5px;
+  background: var(--ouro-profundo);
+  transition: transform .35s ease, background-color .3s ease;
+}
+.faq__icone::after { transform: rotate(90deg); }
+.faq__pergunta:hover .faq__icone { border-color: var(--ouro-profundo); }
+.faq__item.aberto .faq__icone { background: var(--azul); border-color: var(--azul); transform: rotate(180deg); }
+.faq__item.aberto .faq__icone::before,
+.faq__item.aberto .faq__icone::after { background: var(--ouro-claro); }
+.faq__item.aberto .faq__icone::after { transform: rotate(0deg); }
+
+/* Resposta: aberta por padrão (sem JavaScript); o script ativa o modo sanfona */
+.faq__resposta { display: grid; grid-template-rows: 1fr; }
+.faq--ativo .faq__resposta {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows .35s ease, visibility 0s linear .35s;
+}
+.faq--ativo .faq__item.aberto .faq__resposta {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows .35s ease, visibility 0s linear 0s;
+}
+.faq__resposta-interna { min-height: 0; overflow: hidden; }
+/* Alinha a resposta com o texto da pergunta (depois do número) */
+.faq__resposta-interna > * { margin-left: 56px; margin-right: 14px; }
+.faq__resposta-interna p {
+  margin-top: -4px; margin-bottom: 22px;
+  font-size: 14px; line-height: 1.85; color: var(--texto-suave);
+}
+.faq__link {
+  display: inline-block; margin-top: -8px; margin-bottom: 22px; padding-bottom: 2px;
+  border-bottom: 1px solid rgba(138,107,46,.45);
+  font-size: 12px; font-weight: 600; letter-spacing: .06em; color: var(--ouro-profundo);
+}
+.faq__link::after { content: " →"; }
+.faq__link:hover { border-color: var(--ouro-profundo); }
+
+.faq__cta {
+  display: flex; flex-direction: column; gap: 20px;
+  max-width: 880px; margin: 40px auto 0; padding: 28px 24px;
+  background: var(--azul);
+  border-left: 3px solid var(--ouro);
+}
+.faq__cta-titulo {
+  margin: 0; font-family: var(--fonte-titulo); font-size: 19px; font-weight: 500;
+  line-height: 1.4; letter-spacing: .02em; color: #F7F3EE;
+}
+.faq__cta-texto { margin: 6px 0 0; font-size: 13px; line-height: 1.7; color: var(--areia); }
+
 /* ---------- Contato ---------- */
 .contato__grade { display: grid; gap: 40px; }
 .contatos { margin-top: 28px; }
@@ -321,6 +582,15 @@ svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width:
   .secao { padding: 88px 0; }
   .hero { padding: 72px 0 80px; }
   .hero__acoes { flex-direction: row; justify-content: center; }
+  .rescisao__cartao { padding: 38px 34px; }
+  .galeria__card { flex-basis: calc((100% - 14px) / 2); }
+  .faq__pergunta { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 18px; padding: 22px 20px; }
+  .faq__resposta-interna > * { margin-left: 74px; margin-right: 68px; }
+  .faq__texto { font-size: 15px; }
+  .faq__cta { flex-direction: row; align-items: center; justify-content: space-between; gap: 28px; padding: 30px 34px; }
+  .faq__cta .btn { flex: none; }
+  .galeria__controle--anterior { left: -14px; }
+  .galeria__controle--proximo { right: -14px; }
   .areas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
   .area { padding: 28px 24px; }
   .area h3 { font-size: 15px; }
@@ -355,6 +625,26 @@ svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width:
   .hero__oab { font-size: 12px; letter-spacing: .2em; margin-top: 18px; }
   .hero__acoes { justify-content: flex-start; margin-top: 42px; }
   .btn { min-height: 56px; padding: 0 34px; }
+
+  .rescisao__grade { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 72px; }
+  .rescisao__cartao { padding: 42px 40px; }
+  .rescisao__cartao h3 { font-size: 22px; }
+  .rescisao__lista li { font-size: 14px; }
+  .rescisao__direitos > p { font-size: 13.5px; }
+  .galeria { margin-top: 56px; }
+  .galeria__trilha { gap: 24px; }
+  .galeria__card { flex-basis: calc((100% - 48px) / 3); }
+  .galeria__card h3 { font-size: 16px; padding: 18px 22px 20px; }
+  .galeria__controle { width: 48px; height: 48px; }
+  .galeria__controle--anterior { left: -24px; }
+  .galeria__controle--proximo { right: -24px; }
+
+  .faq { margin-top: 56px; }
+  .faq__pergunta { padding: 24px 28px; min-height: 84px; }
+  .faq__numero { font-size: 16px; }
+  .faq__resposta-interna > * { margin-left: 82px; margin-right: 76px; }
+  .faq__texto { font-size: 16px; }
+  .faq__resposta-interna p { font-size: 14.5px; }
 
   .sobre__grade,
   .contato__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 72px; align-items: center; }
